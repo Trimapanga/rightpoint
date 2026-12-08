@@ -29,6 +29,10 @@ if not ALLOWED_HOSTS:
 for _vercel_host in filter(None, [os.environ.get("VERCEL_URL"), os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")]):
     if _vercel_host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_vercel_host)
+# The main domain is deliberately blocked: requests to it get a 400 (Bad Request),
+# even if DJANGO_ALLOWED_HOSTS or VERCEL_PROJECT_PRODUCTION_URL still lists it.
+_BLOCKED_HOSTS = {"rightpoint.co.ke", "www.rightpoint.co.ke"}
+ALLOWED_HOSTS = [h for h in ALLOWED_HOSTS if h.lower() not in _BLOCKED_HOSTS]
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
 ]
